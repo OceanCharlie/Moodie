@@ -1,31 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import axiosInstance from '@/../lib/axios';
-import { SearchMovie } from "@/model/Movie";
-import {getCookie} from "cookies-next";
+import { searchMovies } from '@/services/movie.service';
+import { Movie } from '@/types/movie';
 
 interface MovieSelectorProps {
-    onSelect: (movie: SearchMovie) => void;
+    onSelect: (movie: Movie) => void;
 }
 
 export default function MovieSelector({ onSelect }: MovieSelectorProps) {
     const [query, setQuery] = useState('');
-    const [movies, setMovies] = useState<SearchMovie[]>([]);
+    const [movies, setMovies] = useState<Movie[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const searchMovies = async () => {
+    const handleSearch = async () => {
         if (!query.trim()) return;
         setLoading(true);
         try {
-            const token = getCookie('accessToken') as string;
-
-            const response = await axiosInstance.get(`/movie/search?q=${query}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-            setMovies(response.data.data);
+            const results = await searchMovies(query);
+            setMovies(results);
         } catch (error) {
             console.error('Failed to search movies', error);
         } finally {
@@ -44,7 +37,7 @@ export default function MovieSelector({ onSelect }: MovieSelectorProps) {
                     className="w-full px-4 py-2 rounded-full border border-purple-300 bg-gradient-to-r from-white to-purple-50 text-gray-700 placeholder-gray-400 shadow-inner"
                 />
                 <button
-                    onClick={searchMovies}
+                    onClick={handleSearch}
                     className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-full"
                 >
                     Search
@@ -66,9 +59,7 @@ export default function MovieSelector({ onSelect }: MovieSelectorProps) {
                                     alt={movie.name}
                                     className="w-16 h-24 object-cover rounded-lg"
                                 />
-                                <div>
-                                    <h3 className="font-semibold text-gray-800">{movie.name}</h3>
-                                </div>
+                                <h3 className="font-semibold text-gray-800">{movie.name}</h3>
                             </div>
                             <button
                                 onClick={() => onSelect(movie)}

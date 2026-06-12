@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import axiosInstance from '@/../lib/axios';
-import { getCookie } from 'cookies-next';
+import { createPlaylist } from '@/services/playlist.service';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -18,20 +17,12 @@ export default function CreatePlaylistForm({ onClose }: Props) {
         e.preventDefault();
         setLoading(true);
 
-        const token = getCookie('accessToken');
         const formData = new FormData();
         formData.append('name', name);
-        if (image) {
-            formData.append('playlist_image', image);
-        }
+        if (image) formData.append('playlist_image', image);
 
         try {
-            await axiosInstance.post('/playlist/create', formData, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
+            await createPlaylist(formData);
             alert('Playlist created successfully!');
             onClose();
         } catch (error) {
@@ -54,7 +45,6 @@ export default function CreatePlaylistForm({ onClose }: Props) {
                     className="mt-1 w-full border border-purple-500 rounded-xl px-4 py-2"
                 />
             </div>
-
             <div>
                 <label className="block font-medium">Cover Image</label>
                 <input
@@ -64,12 +54,14 @@ export default function CreatePlaylistForm({ onClose }: Props) {
                     className="mt-1 w-full border border-purple-500 rounded-xl px-4 py-2"
                 />
             </div>
-
             <div className="flex justify-end gap-2 mt-6">
-                <Button type="button" variant="outline" onClick={onClose}>
-                    Cancel
-                </Button>
-                <Button type="submit" style={{background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)',}} className="text-white px-6" disabled={loading}>
+                <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+                <Button
+                    type="submit"
+                    style={{ background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)' }}
+                    className="text-white px-6"
+                    disabled={loading}
+                >
                     {loading ? 'Saving...' : 'Create'}
                 </Button>
             </div>

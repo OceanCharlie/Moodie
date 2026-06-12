@@ -2,49 +2,34 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import axiosInstance from '@/../lib/axios';
-import { getCookie } from 'cookies-next';
-import { PlaylistItem } from '@/model/Playlist';
+import { getPlaylistItems } from '@/services/playlist.service';
+import { PlaylistItem } from '@/types/playlist';
+
 export default function PlaylistDetailPage() {
     const { id } = useParams();
     const [playlistItems, setPlaylistItems] = useState<PlaylistItem[]>([]);
     const [playlistName, setPlaylistName] = useState('');
-    const [, setPlaylistImage] = useState('');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchPlaylistItems = async () => {
-            try {
-                const token = getCookie('accessToken');
-                const res = await axiosInstance.get(`/playlist/${id}/item`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-
-                const data = res.data.data;
-
-                if (Array.isArray(data) && data.length > 0) {
-                    setPlaylistItems(data);
-                    setPlaylistName(data[0].playlist_name || 'Untitled');
-                    setPlaylistImage(data[0].playlist_image || '');
-                }
-
-            } catch (err) {
-                console.error('Error fetching playlist movies', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (id) fetchPlaylistItems();
+        if (!id) return;
+        getPlaylistItems(id as string)
+            .then((data) => {
+                setPlaylistItems(data);
+                if (data.length > 0) setPlaylistName(data[0].playlist_name || 'Untitled');
+            })
+            .catch((err) => console.error('Error fetching playlist movies', err))
+            .finally(() => setLoading(false));
     }, [id]);
 
-    if (loading) {
-        return <p className="text-center text-gray-500 mt-10"></p>;
-    }
+    if (loading) return <p className="text-center text-gray-500 mt-10" />;
 
     return (
         <div className="p-28">
-            <div style={{background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)',}} className="flex justify-between items-center p-6 rounded-2xl text-white mb-6 -mt-35">
+            <div
+                style={{ background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)' }}
+                className="flex justify-between items-center p-6 rounded-2xl text-white mb-6 -mt-35"
+            >
                 <div className="flex items-center gap-4">
                     <div>
                         <h1 className="text-3xl font-bold">{playlistName}</h1>

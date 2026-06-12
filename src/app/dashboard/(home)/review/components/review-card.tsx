@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from "react";
-import { Review } from "@/model/Review";
+import { Review } from "@/types/review";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import axiosInstance from "@/../lib/axios";
-import { getCookie } from "cookies-next";
+import { upvoteReview, downvoteReview } from "@/services/review.service";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_ASSET;
 
@@ -21,16 +20,9 @@ export function ReviewCard({ review }: ReviewCardProps) {
 
     const handleUpvote = async () => {
         if (isVoting) return;
-
         setIsVoting(true);
-
         try {
-            const token = getCookie('accessToken') as string;
-
-            await axiosInstance.post(`/review/${review.review_id}/upvote`, {}, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-
+            await upvoteReview(review.review_id);
             if (hasVoted) {
                 setUpvoteCount((prev) => prev - 1);
                 setHasVoted(false);
@@ -43,7 +35,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
                 setHasVoted(true);
             }
         } catch (err) {
-            console.error('Failed to upvote', err);
+            console.error("Failed to upvote", err);
         } finally {
             setIsVoting(false);
         }
@@ -51,16 +43,9 @@ export function ReviewCard({ review }: ReviewCardProps) {
 
     const handleDownvote = async () => {
         if (isVoting) return;
-
         setIsVoting(true);
-
         try {
-            const token = getCookie('accessToken') as string;
-
-            await axiosInstance.post(`/review/${review.review_id}/downvote`, {}, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-
+            await downvoteReview(review.review_id);
             if (hasDownvoted) {
                 setDownvoteCount((prev) => prev - 1);
                 setHasDownvoted(false);
@@ -73,7 +58,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
                 setHasDownvoted(true);
             }
         } catch (err) {
-            console.error('Failed to downvote', err);
+            console.error("Failed to downvote", err);
         } finally {
             setIsVoting(false);
         }
@@ -102,7 +87,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
                             src={`${BASE_URL}/uploads/profiles/${review.profile_image}`}
                             alt="User Profile"
                             className="w-10 h-10 rounded-full object-cover"
-                            onError={(e) => { e.currentTarget.src = '/profile.png'; }}
+                            onError={(e) => { e.currentTarget.src = "/profile.png"; }}
                         />
                     ) : (
                         <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center text-white">
@@ -113,47 +98,34 @@ export function ReviewCard({ review }: ReviewCardProps) {
                         <div className="text-gray-500 text-sm">
                             Review by <span className="font-semibold text-gray-700">{review.username}</span>
                         </div>
-                        <div className="text-gray-500 text-sm">
-                            {review.movie_name}
-                        </div>
+                        <div className="text-gray-500 text-sm">{review.movie_name}</div>
                     </div>
                 </div>
 
-                <div className="font-bold text-lg">
-                    {review.headline}
-                </div>
+                <div className="font-bold text-lg">{review.headline}</div>
                 <p className="text-gray-600">{review.content}</p>
 
                 <div className="flex gap-4 mt-2 items-center">
-                    <span style={{background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)',}} className="flex items-center gap-2 px-4 py-2 rounded-full text-white w-23 justify-center">
-            {review.emoji} {review.rating}/5
-          </span>
-                    <div className={`flex items-center gap-2 px-4 py-2 rounded-full
-                    ${(hasVoted)
-                        ? 'bg-green-600 text-white'
-                        : 'bg-[#C8C2E2] text-white'}\`}>
-                        
-                    ${(hasDownvoted)
-                        ? 'bg-red-600 text-white'
-                        : 'bg-[#C8C2E2] text-white'}`}>
-
-                        <button
-                            onClick={handleUpvote}
-                            className="flex items-center gap-1 focus:outline-none"
-                        >
-                            <ArrowUp size={14}/>
+                    <span
+                        style={{ background: "linear-gradient(180deg, #3C2773 0%, #844DD4 100%)" }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-full text-white w-23 justify-center"
+                    >
+                        {review.emoji} {review.rating}/5
+                    </span>
+                    <div
+                        className={`flex items-center gap-2 px-4 py-2 rounded-full ${
+                            hasVoted ? "bg-green-600 text-white" : hasDownvoted ? "bg-red-600 text-white" : "bg-[#C8C2E2] text-white"
+                        }`}
+                    >
+                        <button onClick={handleUpvote} className="flex items-center gap-1 focus:outline-none">
+                            <ArrowUp size={14} />
                             <span>{upvoteCount}</span>
                         </button>
-
-                        <button
-                            onClick={handleDownvote}
-                            className="flex items-center gap-1 focus:outline-none"
-                        >
-                            <ArrowDown size={14}/>
+                        <button onClick={handleDownvote} className="flex items-center gap-1 focus:outline-none">
+                            <ArrowDown size={14} />
                             <span>{downvoteCount}</span>
                         </button>
                     </div>
-
                 </div>
             </div>
         </div>

@@ -10,9 +10,9 @@ export interface Review {
     poster: string;
     rating: number;
     emoji: string;
-    vote_count:     number;
+    vote_count: number;
     downvote_count: number;
-    has_voted:      boolean;
+    has_voted: boolean;
     has_downvoted: boolean;
     created_at: string;
 }

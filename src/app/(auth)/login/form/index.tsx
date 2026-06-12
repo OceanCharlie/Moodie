@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import React, {useEffect, useState} from "react";
 import { useFormStatus } from "react-dom";
 import { formSchema } from "./validation";
-import axiosInstance from "../../../../../lib/axios";
+import axiosInstance from "@/lib/axios";
 import { setCookie } from "cookies-next";
 
 const slides = [
@@ -145,10 +145,8 @@ const FormSignIn = () => {
                             alt={`Slide ${currentSlide + 1}`}
                             className="h-84 mx-auto"
                         />
-                        <p className="text-[22px] font-bold leading-tight">Track the Movies You Watch</p>
-                        <p className="text-sm text-white/80">
-                            Build your personal movie playlist, just like social media, made for film lovers.
-                        </p>
+                        <p className="text-[22px] font-bold leading-tight">{slides[currentSlide].title}</p>
+                        <p className="text-sm text-white/80">{slides[currentSlide].description}</p>
                     </div>
 
                     <div className="mt-6 flex justify-center space-x-3">

@@ -1,4 +1,4 @@
-import {Movie} from "@/model/Movie";
+import { Movie } from "@/types/movie";
 import Link from "next/link";
 
 export default function MovieList({movies}: { movies: Movie[], }) {

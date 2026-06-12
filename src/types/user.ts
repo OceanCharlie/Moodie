@@ -1,6 +1,6 @@
 export interface User {
     id: number;
+    username: string;
     email: string;
-    name: string;
-    password: string;
+    profile_image: string;
 }

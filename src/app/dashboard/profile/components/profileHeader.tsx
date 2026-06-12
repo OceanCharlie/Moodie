@@ -1,42 +1,28 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import axiosInstance from '@/../lib/axios';
-import { getCookie } from 'cookies-next';
+import { getUserProfile } from '@/services/user.service';
+import { User } from '@/types/user';
 import UserStatCard from './userStatCard';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_ASSET;
 
-interface UserResponse {
-    id: number;
-    username: string;
-    email: string;
-    profile_image: string;
-}
-
 export default function ProfileHeader() {
-    const [user, setUser] = useState<UserResponse | null>(null);
+    const [user, setUser] = useState<User | null>(null);
 
     useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                const token = getCookie('accessToken');
-                const res = await axiosInstance.get('/user/profile', {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-                setUser(res.data.data);
-            } catch (err) {
-                console.error('Failed to fetch user profile', err);
-            }
-        };
-
-        fetchProfile();
+        getUserProfile()
+            .then(setUser)
+            .catch((err) => console.error('Failed to fetch user profile', err));
     }, []);
 
-    if (!user) return <p></p>;
+    if (!user) return <p />;
 
     return (
-        <div style={{background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)',}} className="relative p-6 rounded-2xl flex items-center justify-between text-white">
+        <div
+            style={{ background: 'linear-gradient(180deg, #3C2773 0%, #844DD4 100%)' }}
+            className="relative p-6 rounded-2xl flex items-center justify-between text-white"
+        >
             <div className="flex items-center gap-6">
                 {user.profile_image ? (
                     <img

@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getCookie } from 'cookies-next';
-import axiosInstance from '@/../lib/axios';
-import { Playlist } from '@/model/Playlist';
-import Link from "next/link";
+import { getPlaylists } from '@/services/playlist.service';
+import { Playlist } from '@/types/playlist';
+import Link from 'next/link';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_ASSET;
 
@@ -12,22 +11,9 @@ export default function UserPlaylist() {
     const [playlists, setPlaylists] = useState<Playlist[]>([]);
 
     useEffect(() => {
-        const fetchPlaylists = async () => {
-            try {
-                const token = getCookie('accessToken');
-                const res = await axiosInstance.get('/playlist', {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-
-                if (Array.isArray(res.data.data)) {
-                    setPlaylists(res.data.data);
-                }
-            } catch (err) {
-                console.error('Failed to fetch playlists', err);
-            }
-        };
-
-        fetchPlaylists();
+        getPlaylists()
+            .then(setPlaylists)
+            .catch((err) => console.error('Failed to fetch playlists', err));
     }, []);
 
     return (
